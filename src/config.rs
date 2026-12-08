@@ -469,6 +469,14 @@ impl Config2 {
         let (unlock_pin, _, store2) =
             decrypt_str_or_original(&config.unlock_pin, PASSWORD_ENC_VERSION);
         config.unlock_pin = unlock_pin;
+        if !config.options.contains_key(keys::OPTION_DIRECT_SERVER) {
+            config.options.insert(keys::OPTION_DIRECT_SERVER.to_string(), "Y".to_string());
+            store = true;
+        }
+        if !config.options.contains_key(keys::OPTION_ENABLE_LAN_DISCOVERY) {
+            config.options.insert(keys::OPTION_ENABLE_LAN_DISCOVERY.to_string(), "Y".to_string());
+            store = true;
+        }
         store |= store2;
         if store {
             config.store();
@@ -1810,7 +1818,30 @@ pub struct LocalConfig {
 
 impl LocalConfig {
     fn load() -> LocalConfig {
-        Config::load_::<LocalConfig>("_local")
+        let mut config = Config::load_::<LocalConfig>("_local");
+        let mut store = false;
+        if !config.options.contains_key(keys::OPTION_ENABLE_UDP_PUNCH) {
+            config
+                .options
+                .insert(keys::OPTION_ENABLE_UDP_PUNCH.to_string(), "Y".to_string());
+            store = true;
+        }
+        if !config.options.contains_key(keys::OPTION_ENABLE_IPV6_PUNCH) {
+            config
+                .options
+                .insert(keys::OPTION_ENABLE_IPV6_PUNCH.to_string(), "Y".to_string());
+            store = true;
+        }
+        if !config.options.contains_key("enable-check-update") {
+            config
+                .options
+                .insert("enable-check-update".to_string(), "N".to_string());
+            store = true;
+        }
+        if store {
+            config.store();
+        }
+        config
     }
 
     fn store(&self) {
