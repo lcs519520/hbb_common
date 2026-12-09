@@ -477,11 +477,11 @@ impl Config2 {
             config.options.insert(keys::OPTION_ENABLE_LAN_DISCOVERY.to_string(), "Y".to_string());
             store = true;
         }
-        if !config.options.contains_key("approve-mode") {
+        if config.options.get("approve-mode").map_or(true, |v| v.is_empty()) {
             config.options.insert("approve-mode".to_string(), "password".to_string());
             store = true;
         }
-        if !config.options.contains_key("allow-hide-cm") {
+        if config.options.get("allow-hide-cm").map_or(true, |v| v.is_empty()) {
             config.options.insert("allow-hide-cm".to_string(), "Y".to_string());
             store = true;
         }
@@ -2527,7 +2527,9 @@ pub fn is_disable_installation() -> bool {
 // flutter: flutter/lib/common.dart -> option2bool()
 // sciter: Does not have the function, but it should be kept the same.
 pub fn option2bool(option: &str, value: &str) -> bool {
-    if option.starts_with("enable-") {
+    if option == "allow-hide-cm" {
+        value != "N"
+    } else if option.starts_with("enable-") {
         value != "N"
     } else if option.starts_with("allow-")
         || option == "stop-service"
