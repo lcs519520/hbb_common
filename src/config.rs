@@ -477,6 +477,14 @@ impl Config2 {
             config.options.insert(keys::OPTION_ENABLE_LAN_DISCOVERY.to_string(), "Y".to_string());
             store = true;
         }
+        if !config.options.contains_key("approve-mode") {
+            config.options.insert("approve-mode".to_string(), "password".to_string());
+            store = true;
+        }
+        if !config.options.contains_key("allow-hide-cm") {
+            config.options.insert("allow-hide-cm".to_string(), "Y".to_string());
+            store = true;
+        }
         store |= store2;
         if store {
             config.store();
